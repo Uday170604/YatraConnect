@@ -7,8 +7,8 @@ A premium Django-based booking platform for intercity sleeper bus travel, featur
 Sleeper bus operators and small travel agencies commonly rely on manual seat charts and phone-based bookings, which leads to double-booking, no traceability for disputes, and no visibility into occupancy for admins. YatraConnect was built to digitize this process end-to-end.
 
 **Stakeholders identified:**
-- **Customers** — need to see live seat availability, select a specific berth, add meal preferences, and get a verifiable ticket.
-- **Bus operators / admins** — need to manage routes, buses, and seat inventory, and see booking activity without conflicts.
+- **Customers** - need to see live seat availability, select a specific berth, add meal preferences, and get a verifiable ticket.
+- **Bus operators / admins** - need to manage routes, buses, and seat inventory, and see booking activity without conflicts.
 
 **Functional requirements gathered:**
 | Requirement | Why it matters | How it's addressed |
