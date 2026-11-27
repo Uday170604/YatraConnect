@@ -1,0 +1,70 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Live Seat Booking & Concurrency Process Flow",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase",
+    "output": "visualizations/process_flow.html"
+  },
+  "lanes": [
+    { "id": "customer", "label": "Customer / UI Lane" },
+    { "id": "views", "label": "Django View & Validation Lane" },
+    { "id": "concurrency", "label": "Atomic Lock & DB Lane", "variant": "exception" },
+    { "id": "intelligence", "label": "AI Prediction & Output Lane" }
+  ],
+  "phases": [
+    { "id": "discovery", "label": "1. Discovery & Selection", "fromCol": 0, "toCol": 1 },
+    { "id": "validation", "label": "2. Validation & Lock", "fromCol": 2, "toCol": 3, "variant": "emphasis" },
+    { "id": "confirmation", "label": "3. Booking & Confirmation", "fromCol": 4, "toCol": 5, "variant": "dashed" }
+  ],
+  "mainPath": ["search", "select_seat", "submit_checkout", "row_lock", "ai_score", "save_booking", "confirmed_ui"],
+  "nodes": [
+    { "id": "search", "lane": "customer", "col": 0, "type": "frontend", "label": "Search Route", "sublabel": "Source & Destination", "width": 140 },
+    { "id": "select_seat", "lane": "customer", "col": 1, "type": "frontend", "label": "Live Seat Map", "sublabel": "Lower / Upper Berth & Meal", "width": 140 },
+    { "id": "submit_checkout", "lane": "views", "col": 2, "type": "backend", "label": "Input Validation", "sublabel": "Phone regex & name check", "tag": "Sanitization", "width": 140 },
+    { "id": "conflict_check", "lane": "concurrency", "col": 2, "type": "security", "label": "Seat Already Booked?", "sublabel": "Check is_booked state", "width": 140 },
+    { "id": "row_lock", "lane": "concurrency", "col": 3, "type": "security", "label": "Atomic Row Lock", "sublabel": "select_for_update()", "tag": "Zero Race Conditions", "width": 140 },
+    { "id": "ai_score", "lane": "intelligence", "col": 4, "type": "backend", "label": "AI Prediction Score", "sublabel": "Intent heuristic %", "width": 140 },
+    { "id": "save_booking", "lane": "concurrency", "col": 4, "type": "database", "label": "Commit DB Booking", "sublabel": "Generate unique PNR", "width": 140 },
+    { "id": "confirmed_ui", "lane": "customer", "col": 5, "type": "frontend", "label": "Booking Confirmed", "sublabel": "PNR displayed to user", "width": 140 },
+    { "id": "admin_sync", "lane": "intelligence", "col": 5, "type": "backend", "label": "Admin Dashboard", "sublabel": "Live inventory update", "width": 140 }
+  ],
+  "edges": [
+    { "id": "e1", "from": "search", "to": "select_seat", "label": "View bus", "variant": "default" },
+    { "id": "e2", "from": "select_seat", "to": "submit_checkout", "label": "POST checkout", "variant": "emphasis" },
+    { "id": "e3", "from": "submit_checkout", "to": "row_lock", "label": "Begin transaction", "variant": "emphasis" },
+    { "id": "e4", "from": "row_lock", "to": "conflict_check", "variant": "security" },
+    { "id": "e5", "from": "row_lock", "to": "ai_score", "label": "Available", "variant": "emphasis" },
+    { "id": "e6", "from": "ai_score", "to": "save_booking", "label": "Attach score", "variant": "emphasis" },
+    { "id": "e7", "from": "save_booking", "to": "confirmed_ui", "label": "Commit & display", "variant": "emphasis" },
+    { "id": "e8", "from": "save_booking", "to": "admin_sync", "label": "Sync state", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Live Map & Selection",
+      "items": [
+        "Interactive berth matrix differentiating Lower (L1-L15) and Upper (U1-U15) decks",
+        "Add-ons for meals (Veg/Snacks) and custom drop-off bus stops"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Race-Condition Guard",
+      "items": [
+        "Concurrent checkout requests execute inside Django transaction.atomic()",
+        "Row-level locking via select_for_update() ensures only one passenger locks a berth"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Predictive Booking",
+      "items": [
+        "Calculates dynamic confirmation probability based on intent signals",
+        "Records prediction score directly on the confirmed Booking row"
+      ]
+    }
+  ]
+}
