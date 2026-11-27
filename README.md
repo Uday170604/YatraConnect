@@ -23,45 +23,40 @@ flowchart LR
 ### Detailed Live Transaction Flow
 ```mermaid
 flowchart TD
-    subgraph Step1["1. Route & Live Inventory Discovery"]
-        A["Passenger visits YatraConnect Portal"] --> B["Select Source, Destination & Travel Date"]
-        B --> C["Fetch Live Bus Inventory & Schedule"]
+    subgraph Step1[1. Route and Inventory Discovery]
+        A[Passenger visits YatraConnect Portal] --> B[Select Source, Destination and Date]
+        B --> C[Fetch Live Bus Inventory and Schedule]
     end
 
-    subgraph Step2["2. Interactive Seat Map & Preferences"]
-        C --> D["Display Interactive Deck Map<br/>(Lower L1-L15 / Upper U1-U15)"]
-        D --> E["Real-time Seat State Rendering<br/>(Green: Available, Red: Booked)"]
-        E --> F["Passenger selects Berths + Meal Add-on<br/>(Veg/Snacks) + Drop-off Station"]
+    subgraph Step2[2. Interactive Seat Map and Addons]
+        C --> D[Display Deck Map: Lower L1-L15 / Upper U1-U15]
+        D --> E[Real-time Berth State: Green Available / Red Booked]
+        E --> F[Passenger picks Berths, Meals and Drop-off Stop]
     end
 
-    subgraph Step3["3. Concurrency Protection & Validation"]
-        F --> G["Submit POST /checkout/"]
-        G --> H{"Input Validation<br/>(Phone 10-digits, Name regex, Date)"}
-        H -- Failed --> H1["Return Error Banner to User"]
-        H -- Passed --> I["Enter Django transaction.atomic()"]
-        I --> J["Execute Seat.objects.select_for_update()"]
-        J --> K{"Is seat already booked?"}
-        K -- Yes (Conflict) --> K1["Rollback & Notify: 'Seat already booked'"]
+    subgraph Step3[3. Concurrency Protection and Validation]
+        F --> G[Submit POST checkout]
+        G --> H{Input Validation Check}
+        H -->|Failed| H1[Return Error Banner to User]
+        H1 --> D
+        H -->|Passed| I[Enter Django transaction.atomic]
+        I --> J[Execute Seat.objects.select_for_update]
+        J --> K{Is seat already booked?}
+        K -->|Yes - Conflict| K1[Rollback: Seat Already Booked]
         K1 --> D
     end
 
-    subgraph Step4["4. AI Intent Scoring & Confirmation"]
-        K -- No (Acquired Lock) --> L["Call AI Prediction Engine<br/>(Intent Score Heuristic %)"]
-        L --> M["Update Seat: is_booked = True"]
-        M --> N["Create Booking Record<br/>Generate Unique 6-Digit PNR"]
-        N --> O["Commit Atomic Transaction<br/>(Release Row Lock)"]
+    subgraph Step4[4. AI Intent Scoring and Lock Commit]
+        K -->|No - Lock Acquired| L[Call AI Prediction Engine]
+        L --> M[Update Seat: is_booked = True]
+        M --> N[Create Booking Record and Generate 6-Digit PNR]
+        N --> O[Commit Atomic Transaction and Release Lock]
     end
 
-    subgraph Step5["5. Live Real-Time Output"]
-        O --> P["Display Confirmed Ticket & PNR to Passenger"]
-        O --> Q["Live Sync to Bus Operator / Admin Dashboard"]
+    subgraph Step5[5. Real-Time Output]
+        O --> P[Display Confirmed Ticket and PNR to Passenger]
+        O --> Q[Real-time Sync to Admin Dashboard]
     end
-
-    style Step1 fill:#f0f7ff,stroke:#0366d6,stroke-width:2px
-    style Step2 fill:#f6ffed,stroke:#52c41a,stroke-width:2px
-    style Step3 fill:#fff7e6,stroke:#fa8c16,stroke-width:2px
-    style Step4 fill:#fcffe6,stroke:#a0d911,stroke-width:2px
-    style Step5 fill:#f9f0ff,stroke:#722ed1,stroke-width:2px
 ```
 
 ---
@@ -71,30 +66,30 @@ flowchart TD
 ### 1. System Architecture
 ```mermaid
 flowchart TD
-    subgraph Clients["Client Layer"]
-        C1["Passenger Web/Mobile UI<br/>(Interactive Seat Map)"]
-        C2["Bus Operator / Admin Portal<br/>(Django Admin)"]
-        C3["External API Consumers<br/>(Partner Integrations)"]
+    subgraph Clients[Client Layer]
+        C1[Passenger Web/Mobile UI - Seat Map]
+        C2[Bus Operator / Admin Portal]
+        C3[External API Consumers]
     end
 
-    subgraph DjangoCore["Django Application Server (YatraConnect)"]
-        Router["URL Router & Middleware<br/>(sleeper_bus_project/urls.py)"]
+    subgraph DjangoCore[Django Application Server]
+        Router[URL Router and Middleware]
         
-        subgraph ViewsLayer["Presentation & API Layer"]
-            Views["Template Views<br/>(seat_selection, checkout_bulk)"]
-            DRF["Django REST Framework API<br/>(Bus, Seat, Booking ViewSets)"]
+        subgraph ViewsLayer[Presentation and API Layer]
+            Views[Template Views: seat_selection, checkout_bulk]
+            DRF[Django REST Framework ViewSets]
         end
 
-        subgraph ServiceLayer["Business Logic & Concurrency Engine"]
-            LockMgr["Atomic Transaction & Row Lock<br/>(select_for_update)"]
-            Pricing["Dynamic Station Fare<br/>& Meal Calculator"]
-            ML["AI Prediction Engine<br/>(Intent Score Heuristic)"]
+        subgraph ServiceLayer[Business Logic and Concurrency Engine]
+            LockMgr[Atomic Transaction and select_for_update Lock]
+            Pricing[Dynamic Station Fare and Meal Calculator]
+            ML[AI Prediction Engine - Intent Scoring]
         end
     end
 
-    subgraph DataLayer["Persistence Layer"]
-        DB[("Relational Database<br/>SQLite / PostgreSQL")]
-        Tables["Tables: Bus, BusStop, Seat,<br/>Meal, Booking, User"]
+    subgraph DataLayer[Persistence Layer]
+        DB[(Relational Database: SQLite / PostgreSQL)]
+        Tables[Tables: Bus, BusStop, Seat, Meal, Booking, User]
     end
 
     C1 -->|HTTP GET/POST| Router
@@ -231,17 +226,21 @@ sequenceDiagram
         DB-->>View: Lock Acquired by User B (is_booked = True)
         View->>View: Seat is already booked check fails!
         View->>DB: ROLLBACK TRANSACTION
-        View-->>UserB: Error: "Seat L1 is already booked"
+        View-->>UserB: Error: Seat L1 is already booked
     end
 ```
 
 ---
 
 ### 4. Interactive Standalone Visualizations (Archify)
-For standalone HTML visualizations with interactive animated motion and dark/light modes:
-- **[Live Process Flow Interactive Workflow](visualizations/process_flow.html)**
-- **[System Architecture Interactive Diagram](visualizations/architecture.html)**
-- **[Database Schema Interactive ERD](visualizations/database_schema.html)**
+
+Because GitHub by default displays `.html` files in source-code view, use the live preview links below to view the interactive animated diagrams directly in your browser:
+
+- 🌐 **[Live Process Flow Interactive Workflow](https://htmlpreview.github.io/?https://github.com/Uday170604/YatraConnect/blob/main/visualizations/process_flow.html)**
+- 🌐 **[System Architecture Interactive Diagram](https://htmlpreview.github.io/?https://github.com/Uday170604/YatraConnect/blob/main/visualizations/architecture.html)**
+- 🌐 **[Database Schema Interactive ERD](https://htmlpreview.github.io/?https://github.com/Uday170604/YatraConnect/blob/main/visualizations/database_schema.html)**
+
+*(You can also open the local files directly in Chrome or Firefox from the `visualizations/` folder).*
 
 ---
 
@@ -335,26 +334,3 @@ python manage.py runserver
 ```
 
 Visit `http://127.0.0.1:8000/` in your browser.
-
----
-
-## 📤 Pushing to GitHub
-
-To publish this project and its visualizations to GitHub:
-
-```bash
-# 1. Stage all files (code + visualizations + updated README)
-git add .
-
-# 2. Commit the changes
-git commit -m "feat: add architecture, ERD, and concurrency visualizations"
-
-# 3. Rename branch to main
-git branch -M main
-
-# 4. Link your GitHub repository (replace with your repo URL)
-git remote add origin https://github.com/<your-username>/<your-repo-name>.git
-
-# 5. Push to GitHub
-git push -u origin main
-```
