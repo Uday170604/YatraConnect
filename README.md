@@ -4,9 +4,8 @@ A production-grade Django booking platform for intercity sleeper bus travel, fea
 
 ---
 
-## 🔄 Process Flow (Live End-to-End Booking)
+## 🔄 Process Flow
 
-### High-Level Booking Flow
 ```mermaid
 flowchart LR
     A[Customer searches route] --> B[View live seat map]
@@ -18,45 +17,6 @@ flowchart LR
     F --> G[Booking confirmed]
     G --> H[Confirmation shown to customer]
     G --> I[Admin dashboard updated]
-```
-
-### Detailed Live Transaction Flow
-```mermaid
-flowchart TD
-    subgraph Step1[1. Route and Inventory Discovery]
-        A[Passenger visits YatraConnect Portal] --> B[Select Source, Destination and Date]
-        B --> C[Fetch Live Bus Inventory and Schedule]
-    end
-
-    subgraph Step2[2. Interactive Seat Map and Addons]
-        C --> D[Display Deck Map: Lower L1-L15 / Upper U1-U15]
-        D --> E[Real-time Berth State: Green Available / Red Booked]
-        E --> F[Passenger picks Berths, Meals and Drop-off Stop]
-    end
-
-    subgraph Step3[3. Concurrency Protection and Validation]
-        F --> G[Submit POST checkout]
-        G --> H{Input Validation Check}
-        H -->|Failed| H1[Return Error Banner to User]
-        H1 --> D
-        H -->|Passed| I[Enter Django transaction.atomic]
-        I --> J[Execute Seat.objects.select_for_update]
-        J --> K{Is seat already booked?}
-        K -->|Yes - Conflict| K1[Rollback: Seat Already Booked]
-        K1 --> D
-    end
-
-    subgraph Step4[4. AI Intent Scoring and Lock Commit]
-        K -->|No - Lock Acquired| L[Call AI Prediction Engine]
-        L --> M[Update Seat: is_booked = True]
-        M --> N[Create Booking Record and Generate 6-Digit PNR]
-        N --> O[Commit Atomic Transaction and Release Lock]
-    end
-
-    subgraph Step5[5. Real-Time Output]
-        O --> P[Display Confirmed Ticket and PNR to Passenger]
-        O --> Q[Real-time Sync to Admin Dashboard]
-    end
 ```
 
 ---
