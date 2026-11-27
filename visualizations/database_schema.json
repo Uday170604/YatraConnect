@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "YatraConnect Database ERD",
+    "output": "visualizations/database_schema.html",
+    "quality_profile": "standard"
+  },
+  "layout": {
+    "mode": "grid",
+    "gapY": 40,
+    "gapX": 80
+  },
+  "entities": [
+    {
+      "id": "bus",
+      "label": "Bus",
+      "tag": "fleet",
+      "row": 0,
+      "col": 0,
+      "width": 260,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "name", "type": "varchar(100)" },
+        { "name": "source", "type": "varchar(100)" },
+        { "name": "destination", "type": "varchar(100)" },
+        { "name": "departure_time", "type": "time" },
+        { "name": "arrival_time", "type": "time" },
+        { "name": "total_seats", "type": "integer" }
+      ]
+    },
+    {
+      "id": "bus_stop",
+      "label": "BusStop",
+      "tag": "fleet",
+      "row": 1,
+      "col": 0,
+      "width": 260,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "bus_id", "type": "bigint", "key": "fk", "references": "bus.id" },
+        { "name": "name", "type": "varchar(100)" },
+        { "name": "arrival_time", "type": "time" },
+        { "name": "stop_number", "type": "integer" },
+        { "name": "fare", "type": "decimal(6,2)" }
+      ]
+    },
+    {
+      "id": "seat",
+      "label": "Seat",
+      "tag": "inventory",
+      "row": 0,
+      "col": 1,
+      "width": 260,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "bus_id", "type": "bigint", "key": "fk", "references": "bus.id" },
+        { "name": "seat_number", "type": "varchar(5)" },
+        { "name": "seat_type", "type": "varchar(10)" },
+        { "name": "price", "type": "decimal(6,2)" },
+        { "name": "is_booked", "type": "boolean" }
+      ]
+    },
+    {
+      "id": "meal",
+      "label": "Meal",
+      "tag": "inventory",
+      "row": 1,
+      "col": 1,
+      "width": 260,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "name", "type": "varchar(100)" },
+        { "name": "meal_type", "type": "varchar(10)" },
+        { "name": "price", "type": "decimal(5,2)" },
+        { "name": "description", "type": "text" }
+      ]
+    },
+    {
+      "id": "booking",
+      "label": "Booking",
+      "tag": "reservations",
+      "row": 0,
+      "col": 2,
+      "width": 280,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "user_id", "type": "bigint", "key": "fk", "references": "auth_user.id" },
+        { "name": "seat_id", "type": "bigint", "key": "fk", "references": "seat.id" },
+        { "name": "meal_id", "type": "bigint", "key": "fk", "references": "meal.id" },
+        { "name": "dropoff_station_id", "type": "bigint", "key": "fk", "references": "bus_stop.id" },
+        { "name": "passenger_name", "type": "varchar(100)" },
+        { "name": "passenger_age", "type": "integer" },
+        { "name": "passenger_gender", "type": "varchar(10)" },
+        { "name": "email", "type": "varchar(254)" },
+        { "name": "phone", "type": "varchar(15)" },
+        { "name": "pnr", "type": "varchar(10)", "key": "uk" },
+        { "name": "total_amount", "type": "decimal(8,2)" },
+        { "name": "status", "type": "varchar(20)" },
+        { "name": "prediction_score", "type": "float" },
+        { "name": "travel_date", "type": "date" },
+        { "name": "booking_date", "type": "timestamptz" }
+      ]
+    },
+    {
+      "id": "auth_user",
+      "label": "User",
+      "tag": "reservations",
+      "row": 1,
+      "col": 2,
+      "width": 280,
+      "attributes": [
+        { "name": "id", "type": "bigint", "key": "pk" },
+        { "name": "username", "type": "varchar(150)", "key": "uk" },
+        { "name": "email", "type": "varchar(254)" },
+        { "name": "is_staff", "type": "boolean" }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "rel_bus_stop",
+      "from": "bus_stop",
+      "to": "bus",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "rel_seat_bus",
+      "from": "seat",
+      "to": "bus",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "rel_booking_seat",
+      "from": "booking",
+      "to": "seat",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "rel_booking_meal",
+      "from": "booking",
+      "to": "meal",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "rel_booking_stop",
+      "from": "booking",
+      "to": "bus_stop",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    },
+    {
+      "id": "rel_booking_user",
+      "from": "booking",
+      "to": "auth_user",
+      "fromCardinality": "many",
+      "toCardinality": "one"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Fleet Management",
+      "items": [
+        "Bus acts as the route anchor with multiple ordered BusStops",
+        "BusStops can override base seat fare with custom station pricing"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Inventory & Locking",
+      "items": [
+        "Seats are partitioned by deck: Lower (L1-L15) and Upper (U1-U15)",
+        "Seat.is_booked is protected by row-level locks inside atomic transactions"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Reservations Hub",
+      "items": [
+        "Booking links User, Seat, optional Meal, and Dropoff Station",
+        "Unique 6-digit PNR generated for every confirmed transaction",
+        "prediction_score records the AI confirmation probability at time of booking"
+      ]
+    }
+  ]
+}

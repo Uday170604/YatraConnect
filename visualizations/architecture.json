@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "YatraConnect Sleeper Bus Booking Architecture",
+    "output": "visualizations/architecture.html",
+    "quality_profile": "showcase"
+  },
+  "components": [
+    { "id": "client", "type": "external", "label": "Passenger Client", "sublabel": "Browser / Mobile UI", "pos": [50, 200], "size": [140, 60] },
+    { "id": "admin_ui", "type": "external", "label": "Admin Operator", "sublabel": "Django Admin / Portal", "pos": [50, 360], "size": [140, 60] },
+    { "id": "router", "type": "backend", "label": "URL Router", "sublabel": "Django urls.py", "pos": [260, 280], "size": [130, 60] },
+    { "id": "views", "type": "backend", "label": "Booking Views", "sublabel": "Seat selection & checkout", "pos": [460, 200], "size": [150, 60] },
+    { "id": "api", "type": "backend", "label": "DRF REST API", "sublabel": "Bus, Seat & Booking ViewSets", "pos": [460, 360], "size": [150, 60] },
+    { "id": "lock_mgr", "type": "security", "label": "Concurrency Lock", "sublabel": "Atomic transaction.atomic()", "pos": [680, 200], "size": [160, 60], "tag": "Row-Locking" },
+    { "id": "ai_ml", "type": "backend", "label": "AI Prediction Engine", "sublabel": "Intent scoring heuristic", "pos": [680, 360], "size": [160, 60] },
+    { "id": "db", "type": "database", "label": "Relational DB", "sublabel": "SQLite (Buses, Seats, Meals)", "pos": [910, 280], "size": [140, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Django Application Core (YatraConnect)", "wraps": ["router", "views", "api", "lock_mgr", "ai_ml"] }
+  ],
+  "connections": [
+    { "id": "client-to-router", "from": "client", "to": "router", "label": "HTTP Requests" },
+    { "id": "admin-to-router", "from": "admin_ui", "to": "router", "label": "Admin Requests" },
+    { "id": "router-to-views", "from": "router", "to": "views", "label": "Template routes" },
+    { "id": "router-to-api", "from": "router", "to": "api", "label": "/api/*" },
+    { "id": "views-to-lock", "from": "views", "to": "lock_mgr", "label": "select_for_update()" },
+    { "id": "views-to-ai", "from": "views", "to": "ai_ml", "label": "predict_booking()" },
+    { "id": "api-to-db", "from": "api", "to": "db", "label": "CRUD queries" },
+    { "id": "lock-to-db", "from": "lock_mgr", "to": "db", "label": "Atomic commit", "variant": "emphasis" },
+    { "id": "ai-to-db", "from": "ai_ml", "to": "db", "label": "Store score", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Presentation", "items": ["Interactive Lower/Upper deck seat selector", "Real-time meal & drop-off station add-on pricing", "DRF JSON endpoints for programmatic integration"] },
+    { "dot": "rose", "title": "Concurrency Safety", "items": ["Atomic DB transactions prevent double-booking", "Row-level lock on Seat table during checkout", "Race-condition tested under concurrent requests"] },
+    { "dot": "emerald", "title": "Predictive Intelligence", "items": ["Dynamic confirmation probability calculation", "Weighted intent signals (group size, meal add-ons)", "Extensible to trained scikit-learn models"] }
+  ]
+}
