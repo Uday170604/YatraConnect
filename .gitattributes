@@ -1,3 +1,4 @@
-visualizations/database_schema.html linguist-documentation
-visualizations/process_flow.html linguist-documentation
-visualizations/architecture.html linguist-documentation
+# Exclude large visualization HTMLs from GitHub language stats
+visualizations/database_schema.html linguist-documentation linguist-vendored=true
+visualizations/process_flow.html linguist-documentation linguist-vendored=true
+visualizations/architecture.html linguist-documentation linguist-vendored=true
