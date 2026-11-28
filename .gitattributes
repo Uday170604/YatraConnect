@@ -1,4 +1,4 @@
 # Exclude large visualization HTMLs from GitHub language stats
-visualizations/database_schema.html linguist-vendored=true linguist-detectable=false
-visualizations/process_flow.html linguist-vendored=true linguist-detectable=false
-visualizations/architecture.html linguist-vendored=true linguist-detectable=false
+visualizations/database_schema.html linguist-vendored=true linguist-detectable=false linguist-generated=true
+visualizations/process_flow.html linguist-vendored=true linguist-detectable=false linguist-generated=true
+visualizations/architecture.html linguist-vendored=true linguist-detectable=false linguist-generated=true
